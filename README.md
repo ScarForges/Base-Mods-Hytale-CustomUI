@@ -439,4 +439,3 @@ Requisitos:
 
 **ScarForges** — Mods para Hytale
 
-Basado en documentacion de Hytale Custom UI y patrones de TalaniaEconomy, SimpleClaims, Where-This-At y la comunidad.
