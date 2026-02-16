@@ -1,0 +1,146 @@
+// ============================================================
+// POPUP - Ventana centrada que no ocupa toda la pantalla
+// por ScarForges
+//
+// TRUCO IMPORTANTE:
+// En Hytale, TODAS las Custom Pages son técnicamente fullscreen
+// (capturan el input del ratón en toda la pantalla).
+//
+// Para que PAREZCA un popup/ventana flotante:
+// 1. El Group raíz tiene fondo semi-transparente (oscurece el juego)
+// 2. Dentro, un panel más pequeño está centrado con CenterMiddle
+//
+// Esto crea el efecto visual de "popup" mientras sigue siendo
+// una Custom Page normal que se cierra con ESC.
+//
+// Comando: /uipopup
+// Cerrar: pulsa ESC
+// ============================================================
+
+$C = "../Common.ui";
+
+// ════════════════════════════════════════════════════════════
+// LAYOUT DEL POPUP
+// ════════════════════════════════════════════════════════════
+
+// Capa oscura semi-transparente que cubre toda la pantalla
+// Esto da el efecto de "overlay" / "dimming" del juego detrás
+Group #OverlayPopup {
+    // Full: 0 = cubre toda la pantalla
+    Anchor: (Full: 0);
+
+    // Fondo negro con 60% de opacidad → oscurece el juego detrás
+    Background: #000000(0.6);
+
+    // CenterMiddle centra el hijo horizontal y verticalmente
+    LayoutMode: CenterMiddle;
+
+    // ── PANEL CENTRAL ──
+    // Este es el "popup" visual. Tiene tamaño fijo y fondo oscuro.
+    Group #PanelPopup {
+        // Tamaño fijo del popup (no ocupa toda la pantalla!)
+        Anchor: (Width: 480, Height: 420);
+        Background: #0f1f38(0.98);
+        LayoutMode: Top;
+        Padding: (Full: 24);
+
+        // ── Decoración superior (línea dorada) ──
+        Group {
+            Anchor: (Height: 3, Bottom: 16);
+            Background: #f0c674;
+        }
+
+        // ── Título del popup ──
+        // Este Label tiene un ID (#TituloPopup) para poder
+        // cambiar su color desde Java con:
+        // cmd.set("#TituloPopup.Style.TextColor", "#ff0000");
+        Label #TituloPopup {
+            Style: LabelStyle(
+                FontSize: 26,
+                TextColor: #f0c674,
+                RenderBold: true,
+                FontName: "Secondary",
+                HorizontalAlignment: Center
+            );
+            Text: "Popup de Ejemplo";
+            Anchor: (Height: 34, Bottom: 8);
+        }
+
+        // ── Descripción ──
+        Label {
+            Style: LabelStyle(
+                FontSize: 14,
+                TextColor: #e2e8f0,
+                HorizontalAlignment: Center,
+                Wrap: true
+            );
+            Text: "Este es un ejemplo de ventana que no ocupa toda la pantalla. Usa el mismo sistema de Custom Page pero con un diseno centrado.";
+            Anchor: (Height: 50, Bottom: 16);
+        }
+
+        // ── Separador ──
+        Group { Anchor: (Height: 1, Bottom: 16); Background: #ffffff(0.1); }
+
+        // ── Línea con contador ──
+        Label #ContadorLabel {
+            Style: LabelStyle(
+                FontSize: 14,
+                TextColor: #94a3b8,
+                HorizontalAlignment: Center
+            );
+            Text: "Mensajes enviados: 0";
+            Anchor: (Height: 20, Bottom: 12);
+        }
+
+        // ── Botones de acción ──
+        // Estos botones tienen eventos registrados desde PopupPage.java
+        Group {
+            Anchor: (Height: 50, Bottom: 10);
+            LayoutMode: CenterMiddle;
+
+            // Botón principal: envía mensaje al chat del jugador
+            $C.@TextButton #BtnEnviarMensaje {
+                @Text = "Enviar Mensaje al Chat";
+                TooltipText: "Envia un mensaje al chat desde el servidor.";
+                Anchor: (Width: 280, Right: 12);
+            }
+        }
+
+        Group {
+            Anchor: (Height: 50, Bottom: 10);
+            LayoutMode: CenterMiddle;
+
+            // Botón secundario: cambia el color del título
+            $C.@SecondaryTextButton #BtnCambiarColor {
+                @Text = "Cambiar Color del Titulo";
+                TooltipText: "Cambia el color del titulo usando set() desde Java.";
+                Anchor: (Width: 280);
+            }
+        }
+
+        // ── Estado/feedback ──
+        Label #EstadoLabel {
+            Style: LabelStyle(
+                FontSize: 12,
+                TextColor: #4ade80,
+                HorizontalAlignment: Center
+            );
+            Text: "";
+            Anchor: (Height: 16, Bottom: 12);
+        }
+
+        // ── Separador ──
+        Group { Anchor: (Height: 1, Bottom: 10); Background: #ffffff(0.1); }
+
+        // ── Instrucciones ──
+        Label {
+            Style: LabelStyle(
+                FontSize: 11,
+                TextColor: #64748b,
+                HorizontalAlignment: Center
+            );
+            Text: "Pulsa ESC para cerrar este popup";
+            Anchor: (Height: 16);
+        }
+    }
+}

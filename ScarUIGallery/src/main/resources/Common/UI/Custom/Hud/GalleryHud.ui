@@ -1,0 +1,79 @@
+// ============================================================
+// HUD - Overlay persistente siempre en pantalla
+// por ScarForges
+//
+// Un Custom HUD es un overlay que se muestra SIEMPRE:
+// - No captura el input del ratón (puedes seguir jugando)
+// - No se cierra con ESC
+// - Se activa/desactiva con el comando /uihud
+// - Es display-only (sin botones ni interacción)
+//
+// DIFERENCIAS CON CUSTOM PAGE:
+// - Custom Page: captura input, ESC cierra, interactiva
+// - Custom HUD: display-only, siempre visible, no captura input
+//
+// COMPATIBILIDAD CON MULTIHUD:
+// Este HUD es compatible con MultipleHUD (buuz135) y
+// AutoMultiHud (dairymoose) para no interferir con HUDs
+// de otros mods. La lógica está en GalleryHudManager.java.
+//
+// Comando: /uihud (toggle on/off)
+// ============================================================
+
+$C = "../Common.ui";
+
+// ════════════════════════════════════════════════════════════
+// LAYOUT DEL HUD
+// ════════════════════════════════════════════════════════════
+// El Group raíz usa Full: 0 para cubrir toda la pantalla,
+// pero el contenido real está posicionado en una esquina.
+// El fondo es transparente para no tapar nada.
+
+Group {
+    // Full: 0 = disponible en toda la pantalla
+    Anchor: (Full: 0);
+
+    // ── Panel del HUD (esquina inferior izquierda) ──
+    // Posicionado con Bottom/Left + tamaño fijo
+    Group #HudFrame {
+        Anchor: (Bottom: 12, Left: 12, Width: 200, Height: 88);
+        Background: #0b1524(0.82);
+        Padding: (Horizontal: 10, Vertical: 6);
+        LayoutMode: Top;
+
+        // Línea decorativa superior (dorada)
+        Group {
+            Anchor: (Height: 2, Bottom: 6);
+            Background: #f0c674(0.7);
+        }
+
+        // Título del HUD
+        Label {
+            Style: LabelStyle(
+                FontSize: 14,
+                TextColor: #f0c674,
+                RenderBold: true,
+                FontName: "Secondary"
+            );
+            Text: "UI Gallery";
+            Anchor: (Height: 18, Bottom: 4);
+        }
+
+        // Comandos disponibles
+        Label {
+            Style: LabelStyle(FontSize: 10, TextColor: #94a3b8);
+            Text: "/uigallery - Galeria";
+            Anchor: (Height: 13, Bottom: 2);
+        }
+        Label {
+            Style: LabelStyle(FontSize: 10, TextColor: #94a3b8);
+            Text: "/uipopup - Popup";
+            Anchor: (Height: 13, Bottom: 2);
+        }
+        Label {
+            Style: LabelStyle(FontSize: 10, TextColor: #64748b);
+            Text: "/uihud - Ocultar";
+            Anchor: (Height: 13);
+        }
+    }
+}

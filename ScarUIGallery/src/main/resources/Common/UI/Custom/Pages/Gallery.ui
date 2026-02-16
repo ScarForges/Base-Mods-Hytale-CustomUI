@@ -1,0 +1,978 @@
+// ============================================================
+// GALERÍA UI - Página principal de pantalla completa
+// por ScarForges
+//
+// Este archivo .ui define la interfaz visual de la galería.
+// Todos los comentarios están en español para que sirvan de tutorial.
+//
+// CONCEPTOS CLAVE que se enseñan aquí:
+// - Anchor: posicionar y dimensionar elementos
+// - LayoutMode: cómo se organizan los hijos (Top, Left, CenterMiddle...)
+// - FlexWeight: repartir espacio proporcionalmente
+// - Padding: espacio interno entre bordes y contenido
+// - Background: color de fondo (hexadecimal con transparencia)
+// - ScrollbarStyle: activar scroll vertical u horizontal
+// - $C = Common.ui: reutilizar estilos y templates del juego
+// - @Expresiones: definir valores reutilizables
+//
+// Comando: /uigallery
+// Cerrar: pulsa ESC
+// ============================================================
+
+// ── REFERENCIA A COMMON.UI ──
+// Common.ui es el archivo del juego base que contiene estilos y templates
+// como @TextButton, @SecondaryTextButton, @DefaultScrollbarStyle, etc.
+// La ruta es relativa a este archivo: desde Pages/, subimos a Custom/
+$C = "../Common.ui";
+
+// ════════════════════════════════════════════════════════════
+// ESTILOS PERSONALIZADOS (named expressions con @)
+// ════════════════════════════════════════════════════════════
+// Las "named expressions" se declaran con @Nombre = valor;
+// REGLA IMPORTANTE: deben ir AL PRINCIPIO del bloque, antes de
+// propiedades o elementos hijo.
+//
+// LabelStyle define la apariencia de textos (Label):
+// - FontSize: tamaño de fuente
+// - TextColor: color en formato #rrggbb
+// - RenderBold: true para negrita
+// - FontName: "Default", "Secondary" o "Mono"
+// - HorizontalAlignment: Start, Center o End
+
+@EstiloTitulo = LabelStyle(
+    FontSize: 22,
+    TextColor: #f0c674,
+    RenderBold: true,
+    FontName: "Secondary"
+);
+
+@EstiloDescripcion = LabelStyle(
+    FontSize: 13,
+    TextColor: #94a3b8
+);
+
+@EstiloTexto = LabelStyle(
+    FontSize: 14,
+    TextColor: #e2e8f0
+);
+
+@EstiloSubtitulo = LabelStyle(
+    FontSize: 16,
+    TextColor: #60a5fa,
+    RenderBold: true
+);
+
+// Colores de fondo para reutilizar como Background de Groups
+@FondoTarjeta = #0f1f38(0.9);
+@FondoDemo = #1a2d4d;
+
+// ════════════════════════════════════════════════════════════
+// LAYOUT PRINCIPAL
+// ════════════════════════════════════════════════════════════
+// El layout empieza con un Group raíz que ocupa toda la pantalla.
+// Anchor: (Full: 0) = ocupa el 100% del espacio disponible.
+// LayoutMode: Top = los hijos se apilan de arriba a abajo.
+
+Group #PaginaGaleria {
+    Anchor: (Full: 0);
+    Background: #0a1628(0.95);
+    LayoutMode: Top;
+
+    // ── CABECERA ──
+    // Un Group con altura fija (Height: 65) para el título
+    Group #Cabecera {
+        Anchor: (Height: 65);
+        Background: #070e1c(0.95);
+        LayoutMode: CenterMiddle;
+        Padding: (Horizontal: 30);
+
+        Label {
+            Style: LabelStyle(
+                FontSize: 30,
+                TextColor: #ffffff,
+                RenderBold: true,
+                FontName: "Secondary",
+                HorizontalAlignment: Center
+            );
+            Text: "ScarForges UI Gallery";
+            Anchor: (Height: 38);
+        }
+    }
+
+    // ── LÍNEA DECORATIVA DORADA ──
+    // Truco: un Group de 2px de alto con color dorado = separador bonito
+    Group { Anchor: (Height: 2); Background: #f0c674; }
+
+    // ── ÁREA DE CONTENIDO CON SCROLL ──
+    // CLAVE PARA QUE EL SCROLL FUNCIONE:
+    // 1. FlexWeight: 1 → este grupo toma TODO el espacio que sobra
+    //    (después de la cabecera de 65px y la línea de 2px)
+    // 2. LayoutMode: TopScrolling → activa scroll vertical
+    // 3. ScrollbarStyle → estilo visual de la barra de scroll
+    // 4. Los hijos de dentro deben ser más altos que este grupo
+    //    (si caben todos, no aparece scroll)
+    Group #AreaContenido {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Full: 24);
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 1: BOTONES
+        // ═══════════════════════════════════════
+        // Los botones más comunes del Custom UI de Hytale.
+        // $C.@TextButton y $C.@SecondaryTextButton son templates
+        // definidos en Common.ui del juego base.
+        // @Text sobreescribe el texto del template.
+
+        Group #SeccionBotones {
+            Anchor: (Height: 260, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Botones"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Estilos de boton disponibles en Hytale. Prueba a hacer click y hover."; Anchor: (Height: 18, Bottom: 14); }
+
+            // ── Fila de botones con diferentes estilos ──
+            // LayoutMode: Left = se colocan de izquierda a derecha
+            Group {
+                Anchor: (Height: 50, Bottom: 10);
+                LayoutMode: Left;
+
+                // Botón primario (estilo principal del juego)
+                $C.@TextButton #BtnPrimario {
+                    @Text = "Primario";
+                    Anchor: (Width: 150, Right: 10);
+                }
+
+                // Botón secundario (estilo alternativo)
+                $C.@SecondaryTextButton #BtnSecundario {
+                    @Text = "Secundario";
+                    Anchor: (Width: 150, Right: 10);
+                }
+
+                // Botón desactivado (Disabled: true)
+                // No se puede hacer click y se ve grisáceo
+                $C.@TextButton #BtnDesactivado {
+                    @Text = "Desactivado";
+                    Disabled: true;
+                    Anchor: (Width: 150, Right: 10);
+                }
+
+                // Botón con tooltip (TooltipText)
+                // Al pasar el ratón aparece un texto emergente
+                $C.@SecondaryTextButton #BtnConTooltip {
+                    @Text = "Hover aqui";
+                    TooltipText: "Este es un tooltip! Aparece al pasar el raton.";
+                    Anchor: (Width: 150);
+                }
+            }
+
+            // ── Fila interactiva: botón con evento ──
+            // Este botón tiene un evento registrado desde Java.
+            // Al pulsarlo, el servidor procesa el click y actualiza el Label.
+            Group {
+                Anchor: (Height: 50, Bottom: 8);
+                LayoutMode: Left;
+
+                $C.@TextButton #BtnInteraccion {
+                    @Text = "Pulsa Aqui!";
+                    Anchor: (Width: 170, Right: 16);
+                }
+
+                // Este Label se actualiza desde Java (GalleryPage.handleDataEvent)
+                Label #ResultadoClick {
+                    Style: LabelStyle(FontSize: 15, TextColor: #4ade80);
+                    Text: "<- Pulsa el boton!";
+                    Anchor: (Width: 400, Height: 44);
+                }
+            }
+
+            // ── Botón que envía mensaje al chat ──
+            Group {
+                Anchor: (Height: 44);
+                LayoutMode: Left;
+
+                $C.@SmallSecondaryTextButton #BtnMensajeChat {
+                    @Text = "Enviar mensaje al chat";
+                    TooltipText: "Este boton envia un mensaje al chat del jugador desde el servidor.";
+                    Anchor: (Width: 250);
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 2: LAYOUT Y CONTENEDORES
+        // ═══════════════════════════════════════
+        // Cómo organizar elementos dentro de contenedores.
+        // LayoutMode controla la dirección de apilamiento.
+
+        Group #SeccionLayout {
+            Anchor: (Height: 360, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Layout y Contenedores"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Como se organizan los elementos con LayoutMode, Anchor y FlexWeight."; Anchor: (Height: 18, Bottom: 14); }
+
+            // ── Tres demos de layout lado a lado ──
+            Group {
+                Anchor: (Height: 140, Bottom: 14);
+                LayoutMode: Left;
+
+                // Demo: LayoutMode: Top (apila de arriba a abajo)
+                Group {
+                    FlexWeight: 1;
+                    Anchor: (Right: 8);
+                    Background: @FondoDemo;
+                    Padding: (Full: 6);
+                    LayoutMode: Top;
+
+                    Label { Style: LabelStyle(FontSize: 11, TextColor: #f0c674, RenderBold: true); Text: "Top (Vertical)"; Anchor: (Height: 16, Bottom: 4); }
+                    Group { Anchor: (Height: 26, Bottom: 3); Background: #3b82f6; LayoutMode: CenterMiddle;
+                        Label { Style: LabelStyle(FontSize: 10, TextColor: #ffffff); Text: "Hijo 1"; Anchor: (Height: 14); }
+                    }
+                    Group { Anchor: (Height: 26, Bottom: 3); Background: #3b82f6; LayoutMode: CenterMiddle;
+                        Label { Style: LabelStyle(FontSize: 10, TextColor: #ffffff); Text: "Hijo 2"; Anchor: (Height: 14); }
+                    }
+                    Group { Anchor: (Height: 26); Background: #3b82f6; LayoutMode: CenterMiddle;
+                        Label { Style: LabelStyle(FontSize: 10, TextColor: #ffffff); Text: "Hijo 3"; Anchor: (Height: 14); }
+                    }
+                }
+
+                // Demo: LayoutMode: Left (coloca de izquierda a derecha)
+                Group {
+                    FlexWeight: 1;
+                    Anchor: (Right: 8);
+                    Background: @FondoDemo;
+                    Padding: (Full: 6);
+                    LayoutMode: Top;
+
+                    Label { Style: LabelStyle(FontSize: 11, TextColor: #f0c674, RenderBold: true); Text: "Left (Horizontal)"; Anchor: (Height: 16, Bottom: 4); }
+                    Group {
+                        Anchor: (Height: 85);
+                        LayoutMode: Left;
+                        Group { Anchor: (Width: 55, Right: 3); Background: #ef4444; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 10, TextColor: #ffffff); Text: "A"; Anchor: (Height: 14); }
+                        }
+                        Group { Anchor: (Width: 55, Right: 3); Background: #f59e0b; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 10, TextColor: #ffffff); Text: "B"; Anchor: (Height: 14); }
+                        }
+                        Group { Anchor: (Width: 55); Background: #8b5cf6; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 10, TextColor: #ffffff); Text: "C"; Anchor: (Height: 14); }
+                        }
+                    }
+                }
+
+                // Demo: FlexWeight (reparte espacio proporcionalmente)
+                Group {
+                    FlexWeight: 1;
+                    Background: @FondoDemo;
+                    Padding: (Full: 6);
+                    LayoutMode: Top;
+
+                    Label { Style: LabelStyle(FontSize: 11, TextColor: #f0c674, RenderBold: true); Text: "FlexWeight (1:2:1)"; Anchor: (Height: 16, Bottom: 4); }
+                    Group {
+                        Anchor: (Height: 36, Bottom: 4);
+                        LayoutMode: Left;
+                        // FlexWeight: N reparte el espacio sobrante
+                        // 1+2+1 = 4 partes → 25% 50% 25%
+                        Group { FlexWeight: 1; Background: #ef4444; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "1"; Anchor: (Height: 12); }
+                        }
+                        Group { Anchor: (Width: 3); }
+                        Group { FlexWeight: 2; Background: #3b82f6; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "2"; Anchor: (Height: 12); }
+                        }
+                        Group { Anchor: (Width: 3); }
+                        Group { FlexWeight: 1; Background: #8b5cf6; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "1"; Anchor: (Height: 12); }
+                        }
+                    }
+                    // Fijo + Flex: Width fijo no participa en FlexWeight
+                    Group {
+                        Anchor: (Height: 36);
+                        LayoutMode: Left;
+                        Group { Anchor: (Width: 55); Background: #f59e0b; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "Fijo"; Anchor: (Height: 12); }
+                        }
+                        Group { Anchor: (Width: 3); }
+                        Group { FlexWeight: 1; Background: #3b82f6; LayoutMode: CenterMiddle;
+                            Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "Flex (resto)"; Anchor: (Height: 12); }
+                        }
+                    }
+                }
+            }
+
+            // ── Demo: Posicionamiento con Anchor ──
+            // En LayoutMode: Full, los hijos se posicionan libremente
+            // usando Top/Bottom/Left/Right en Anchor
+            Label { Style: @EstiloSubtitulo; Text: "Posicionamiento libre (LayoutMode: Full)"; Anchor: (Height: 22, Bottom: 6); }
+            Group {
+                Anchor: (Height: 90);
+                Background: @FondoDemo;
+                LayoutMode: Full;
+
+                Group { Anchor: (Top: 4, Left: 4, Width: 80, Height: 22); Background: #3b82f6; LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "Top-Left"; Anchor: (Height: 12); }
+                }
+                Group { Anchor: (Top: 4, Right: 4, Width: 80, Height: 22); Background: #ef4444; LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "Top-Right"; Anchor: (Height: 12); }
+                }
+                Group { Anchor: (Bottom: 4, Left: 4, Width: 80, Height: 22); Background: #f59e0b; LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "Bot-Left"; Anchor: (Height: 12); }
+                }
+                Group { Anchor: (Bottom: 4, Right: 4, Width: 80, Height: 22); Background: #8b5cf6; LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "Bot-Right"; Anchor: (Height: 12); }
+                }
+                // Stretch: Left + Right sin Width = se estira horizontalmente
+                Group { Anchor: (Left: 90, Right: 90, Top: 34, Height: 22); Background: #10b981; LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #ffffff); Text: "Stretch (Left+Right)"; Anchor: (Height: 12); }
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 3: TEXTOS Y COLORES
+        // ═══════════════════════════════════════
+
+        Group #SeccionTextos {
+            Anchor: (Height: 260, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Textos y Colores"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Fuentes, tamanos, colores y formatos disponibles para Labels."; Anchor: (Height: 18, Bottom: 12); }
+
+            // ── Tamaños de fuente ──
+            // FontSize controla el tamaño. Las fuentes del juego son:
+            // "Default" = fuente estándar
+            // "Secondary" = fuente estilizada (títulos)
+            // "Mono" = fuente monoespaciada (código)
+            Group {
+                Anchor: (Height: 80, Bottom: 8);
+                LayoutMode: Top;
+                Label { Style: LabelStyle(FontSize: 10, TextColor: #e2e8f0); Text: "FontSize: 10 - Texto pequeno (Default)"; Anchor: (Height: 14, Bottom: 2); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #e2e8f0); Text: "FontSize: 14 - Texto normal (Default)"; Anchor: (Height: 18, Bottom: 2); }
+                Label { Style: LabelStyle(FontSize: 18, TextColor: #e2e8f0, FontName: "Secondary"); Text: "FontSize: 18 - Subtitulo (Secondary)"; Anchor: (Height: 22, Bottom: 2); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #e2e8f0, FontName: "Mono"); Text: "FontName: Mono - Fuente monoespaciada"; Anchor: (Height: 18); }
+            }
+
+            // ── Colores de texto ──
+            // TextColor acepta formato hexadecimal #rrggbb
+            Group {
+                Anchor: (Height: 26, Bottom: 8);
+                LayoutMode: Left;
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #ffffff); Text: "Blanco"; Anchor: (Width: 80, Height: 20); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #3b82f6); Text: "Azul"; Anchor: (Width: 70, Height: 20); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #10b981); Text: "Verde"; Anchor: (Width: 70, Height: 20); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #f59e0b); Text: "Dorado"; Anchor: (Width: 80, Height: 20); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #ef4444); Text: "Rojo"; Anchor: (Width: 70, Height: 20); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #8b5cf6); Text: "Morado"; Anchor: (Width: 80, Height: 20); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #ec4899); Text: "Rosa"; Anchor: (Width: 70, Height: 20); }
+            }
+
+            // ── Formatos de texto ──
+            // RenderBold, RenderUppercase, LetterSpacing, HorizontalAlignment
+            Group {
+                Anchor: (Height: 50);
+                LayoutMode: Top;
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #e2e8f0, RenderBold: true); Text: "Negrita (RenderBold: true)"; Anchor: (Height: 20, Bottom: 2); }
+                Label { Style: LabelStyle(FontSize: 14, TextColor: #e2e8f0, RenderUppercase: true); Text: "Mayusculas (RenderUppercase: true)"; Anchor: (Height: 20); }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 4: CONTROLES DE ENTRADA
+        // ═══════════════════════════════════════
+
+        Group #SeccionControles {
+            Anchor: (Height: 440, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Controles"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Campos de texto, sliders y checkboxes para entrada de datos."; Anchor: (Height: 18, Bottom: 14); }
+
+            // ── TextField ──
+            // $C.@TextField = template de campo de texto del Common.ui
+            // PlaceholderText = texto gris que aparece cuando está vacío
+            // MaxLength = máximo de caracteres
+            Group {
+                Anchor: (Height: 44, Bottom: 10);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "TextField:"; Anchor: (Width: 100, Height: 40); }
+                $C.@TextField #CampoTexto {
+                    @Anchor = (Width: 300);
+                    PlaceholderText: "Escribe algo aqui...";
+                    MaxLength: 256;
+                }
+            }
+
+            // ── Slider Mejorado ──
+            // Usa $C.@DefaultSliderStyle para el look del juego base
+            // (handle de diamante dorado + barra oscura estilizada)
+            // Incluye un Label que muestra el valor actual en tiempo real
+            // El evento ValueChanged se procesa en GalleryPage.java
+            Group {
+                Anchor: (Height: 50, Bottom: 14);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "Slider:"; Anchor: (Width: 100, Height: 44); }
+
+                // Contenedor del slider + valor
+                Group {
+                    FlexWeight: 1;
+                    Anchor: (Height: 44);
+                    LayoutMode: Left;
+
+                    // Slider con estilo del juego base
+                    Slider #DemoSlider {
+                        Value: 50;
+                        Min: 0;
+                        Max: 100;
+                        Step: 1;
+                        Style: $C.@DefaultSliderStyle;
+                        Anchor: (Width: 300, Height: 5);
+                    }
+
+                    // Label que muestra el valor actual del slider
+                    Label #SliderValueLabel {
+                        Style: LabelStyle(
+                            FontSize: 16,
+                            TextColor: #e2e8f0,
+                            HorizontalAlignment: Center
+                        );
+                        Text: "50";
+                        Anchor: (Width: 50, Height: 44, Left: 16);
+                    }
+                }
+            }
+
+            // ── Slider con rango personalizado ──
+            // Ejemplo adicional: slider de porcentaje estilo settings del mundo
+            Group {
+                Anchor: (Height: 50, Bottom: 14);
+                LayoutMode: Left;
+                Label {
+                    Style: LabelStyle(FontSize: 14, TextColor: #94a3b8);
+                    Text: "Porcentaje:";
+                    Anchor: (Width: 100, Height: 44);
+                }
+
+                Group {
+                    FlexWeight: 1;
+                    Anchor: (Height: 44);
+                    LayoutMode: Left;
+
+                    Slider #PorcentajeSlider {
+                        Value: 75;
+                        Min: 0;
+                        Max: 100;
+                        Step: 5;
+                        Style: $C.@DefaultSliderStyle;
+                        Anchor: (Width: 300, Height: 5);
+                    }
+
+                    Label #PorcentajeValueLabel {
+                        Style: LabelStyle(
+                            FontSize: 16,
+                            TextColor: #f0c674,
+                            HorizontalAlignment: Center
+                        );
+                        Text: "75";
+                        Anchor: (Width: 50, Height: 44, Left: 16);
+                    }
+                }
+            }
+
+            // ── CheckBox ──
+            // Value: true/false = estado inicial
+            // Dispara evento ValueChanged cuando se hace click
+            Group {
+                Anchor: (Height: 40, Bottom: 10);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "CheckBox:"; Anchor: (Width: 100, Height: 36); }
+                CheckBox #Check1 {
+                    Style: $C.@DefaultCheckBoxStyle;
+                    Value: false;
+                    Anchor: (Width: 30, Right: 8);
+                }
+                Label { Style: @EstiloTexto; Text: "Opcion A"; Anchor: (Width: 100, Height: 30); }
+                CheckBox #Check2 {
+                    Style: $C.@DefaultCheckBoxStyle;
+                    Value: true;
+                    Anchor: (Width: 30, Right: 8, Left: 16);
+                }
+                Label { Style: @EstiloTexto; Text: "Opcion B (activada)"; Anchor: (Width: 180, Height: 30); }
+            }
+
+            // ── CheckBox con templates de Common.ui ──
+            // $C.@CheckBox = checkbox del juego con marco y checkmark
+            // $C.@CheckBoxWithLabel = checkbox + label integrados en un Group
+            Label { Style: LabelStyle(FontSize: 11, TextColor: #64748b); Text: "Templates de Common.ui:"; Anchor: (Height: 16, Bottom: 6); }
+            Group {
+                Anchor: (Height: 36, Bottom: 10);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "CheckBox:"; Anchor: (Width: 100, Height: 30); }
+                $C.@CheckBox #CheckCommon1 { Value: true; Anchor: (Width: 20, Height: 20); }
+                Label { Style: @EstiloTexto; Text: "Activado"; Anchor: (Width: 80, Height: 30, Right: 30); }
+                $C.@CheckBoxWithLabel #CheckCommon2 { @Text = "Con label integrado"; @Checked = false; Anchor: (Width: 250, Height: 30); }
+            }
+
+            // ── NumberField ──
+            // Format: define min, max y paso del valor numérico
+            // Las flechas arriba/abajo cambian el valor
+            Group {
+                Anchor: (Height: 40);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "Numero:"; Anchor: (Width: 100, Height: 40); }
+                $C.@NumberField #CampoNumero {
+                    Anchor: (Width: 150);
+                    Format: (MinValue: 0, MaxValue: 999, Step: 1);
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 5: CONTROLES AVANZADOS
+        // ═══════════════════════════════════════
+        // Elementos de UI más complejos: sliders combinados, dropdowns,
+        // toggles, selectores de color, campos de texto avanzados, etc.
+
+        Group #SeccionControlesAvanzados {
+            Anchor: (Height: 700, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Controles Avanzados"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Elementos de UI avanzados: sliders combinados, dropdowns, toggles, colores y mas."; Anchor: (Height: 18, Bottom: 4); }
+            Label { Style: LabelStyle(FontSize: 11, TextColor: #f59e0b); Text: "Nota: MultilineTextField y ColorPicker tienen un bug visual al hacer scroll (sus overlays se desfasan). Es un bug del motor de Hytale."; Anchor: (Height: 14, Bottom: 16); }
+
+            // ── MultilineTextField ──
+            // Campo de texto multilínea (como un textarea).
+            // Soporta scroll interno, limite de líneas, y AutoGrow.
+            Label { Style: @EstiloSubtitulo; Text: "MultilineTextField (Texto multilinea)"; Anchor: (Height: 22, Bottom: 8); }
+            Group {
+                Anchor: (Height: 100, Bottom: 16);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "Notas:"; Anchor: (Width: 100, Height: 90); }
+                MultilineTextField #DemoMultiline {
+                    Style: $C.@DefaultInputFieldStyle;
+                    PlaceholderStyle: $C.@DefaultInputFieldPlaceholderStyle;
+                    Background: $C.@InputBoxBackground;
+                    ScrollbarStyle: $C.@DefaultScrollbarStyle;
+                    AutoGrow: false;
+                    MaxLength: 512;
+                    MaxLines: 5;
+                    PlaceholderText: "Escribe varias lineas aqui...";
+                    Padding: (Horizontal: 10, Vertical: 8);
+                    Anchor: (Width: 350, Height: 90);
+                }
+            }
+
+            // ── CompactTextField ──
+            // Un campo de texto compacto que se EXPANDE al hacer click.
+            // Perfecto para barras de busqueda que no ocupan mucho espacio.
+            // CollapsedWidth = tamaño cuando está cerrado
+            // ExpandedWidth = tamaño cuando se abre al hacer click
+            Label { Style: @EstiloSubtitulo; Text: "CompactTextField (Se expande al hacer click)"; Anchor: (Height: 22, Bottom: 8); }
+            Group {
+                Anchor: (Height: 44, Bottom: 16);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "Buscar:"; Anchor: (Width: 100, Height: 40); }
+                CompactTextField #DemoCompactField {
+                    Anchor: (Height: 30);
+                    CollapsedWidth: 34;
+                    ExpandedWidth: 250;
+                    PlaceholderText: "Buscar...";
+                    Style: (FontSize: 14);
+                    PlaceholderStyle: (TextColor: #3d5a85, RenderUppercase: true, FontSize: 13);
+                    Padding: (Horizontal: 12, Left: 34);
+                    Decoration: (
+                        Default: (
+                            Icon: (Texture: "../Common/SearchIcon.png", Width: 16, Height: 16, Offset: 9),
+                            ClearButtonStyle: $C.@ClearButtonStyle
+                        )
+                    );
+                }
+            }
+
+            // ── DropdownBox ──
+            // Selector desplegable con opciones. Las opciones (Entries)
+            // se pueden definir desde Java con DropdownEntryInfo.
+            // Usa $C.@DefaultDropdownBoxStyle del juego base.
+            Label { Style: @EstiloSubtitulo; Text: "DropdownBox (Selector desplegable)"; Anchor: (Height: 22, Bottom: 8); }
+            Group {
+                Anchor: (Height: 44, Bottom: 16);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "Opcion:"; Anchor: (Width: 100, Height: 40); }
+                $C.@DropdownBox #DemoDropdown {
+                    @Anchor = (Width: 300, Height: 32);
+                }
+            }
+
+            // ── ColorPicker ──
+            // Selector de color completo con rueda/gradiente y campo de texto hex.
+            // Format: Rgb = modo RGB. DisplayTextField: true = muestra el hex.
+            // El valor se lee con "#ColorPicker.Value" → devuelve color hex.
+            Label { Style: @EstiloSubtitulo; Text: "ColorPicker (Selector de color)"; Anchor: (Height: 22, Bottom: 8); }
+            Group {
+                Anchor: (Height: 180, Bottom: 16);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "Color:"; Anchor: (Width: 100, Height: 170); }
+                ColorPicker #DemoColorPicker {
+                    Anchor: (Width: 310, Height: 170);
+                    Format: Rgb;
+                    DisplayTextField: true;
+                    Style: $C.@DefaultColorPickerStyle;
+                }
+            }
+
+            // Label que muestra el color seleccionado en el ColorPicker
+            Group {
+                Anchor: (Height: 34, Bottom: 16);
+                LayoutMode: Left;
+                Label { Style: @EstiloTexto; Text: "Seleccionado:"; Anchor: (Width: 100, Height: 30); }
+                Group #ColorPickerPreview {
+                    Anchor: (Width: 30, Height: 30, Right: 10);
+                    Background: #ff0000;
+                }
+                Label #ColorPickerValueLabel {
+                    Style: LabelStyle(FontSize: 16, TextColor: #e2e8f0, FontName: "Mono");
+                    Text: "#ff0000";
+                    Anchor: (Width: 200, Height: 30);
+                }
+            }
+
+        }
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 6: TABS (Pestañas)
+        // ═══════════════════════════════════════
+        // Sistema de pestañas manual usando Buttons + Visible.
+        // 1. Barra de botones arriba (uno por tab)
+        // 2. Paneles de contenido apilados (solo uno visible a la vez)
+        // 3. Click en botón -> servidor cambia Visible de los paneles
+
+        Group #SeccionTabs {
+            Anchor: (Height: 300, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Tabs (Pestanas con Botones)"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Pestanas manuales: cada boton muestra/oculta un panel via servidor."; Anchor: (Height: 18, Bottom: 12); }
+
+            // ── Barra de tabs ──
+            Group #TabBar {
+                Anchor: (Height: 40, Bottom: 2);
+                LayoutMode: Left;
+
+                // Tab 1 - Activo por defecto (fondo mas claro)
+                Button #BtnTab1 {
+                    Style: (Sounds: ());
+                    Anchor: (Width: 140, Height: 36, Right: 4);
+                    Background: #2563eb;
+                    LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 14, TextColor: #ffffff, RenderBold: true); Text: "Info"; Anchor: (Height: 18); }
+                }
+
+                // Tab 2
+                Button #BtnTab2 {
+                    Style: (Sounds: ());
+                    Anchor: (Width: 140, Height: 36, Right: 4);
+                    Background: #1e3a5f;
+                    LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 14, TextColor: #94a3b8); Text: "Opciones"; Anchor: (Height: 18); }
+                }
+
+                // Tab 3
+                Button #BtnTab3 {
+                    Style: (Sounds: ());
+                    Anchor: (Width: 140, Height: 36);
+                    Background: #1e3a5f;
+                    LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 14, TextColor: #94a3b8); Text: "Creditos"; Anchor: (Height: 18); }
+                }
+            }
+
+            // Separador
+            Group { Anchor: (Height: 2, Bottom: 10); Background: #1e3a5f; }
+
+            // ── Paneles de contenido ──
+            // Solo uno visible a la vez. El servidor cambia Visible con sendUpdate().
+
+            // Panel 1 - Info (visible por defecto)
+            Group #TabPanel1 {
+                Anchor: (Height: 140);
+                Background: #0b1524;
+                Padding: (Full: 16);
+                LayoutMode: Top;
+                Visible: true;
+                Label { Style: LabelStyle(FontSize: 16, TextColor: #f0c674, RenderBold: true); Text: "Panel de Informacion"; Anchor: (Height: 22, Bottom: 8); }
+                Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Este es el contenido del primer tab. Cada tab puede tener contenido completamente diferente."; Anchor: (Height: 18, Bottom: 4); }
+                Label { Style: LabelStyle(FontSize: 13, TextColor: #94a3b8); Text: "El servidor usa cmd.set(PanelX.Visible, true/false) para mostrar/ocultar paneles."; Anchor: (Height: 18); }
+            }
+
+            // Panel 2 - Opciones (oculto)
+            Group #TabPanel2 {
+                Anchor: (Height: 140);
+                Background: #0b1524;
+                Padding: (Full: 16);
+                LayoutMode: Top;
+                Visible: false;
+                Label { Style: LabelStyle(FontSize: 16, TextColor: #60a5fa, RenderBold: true); Text: "Panel de Opciones"; Anchor: (Height: 22, Bottom: 8); }
+                Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Aqui irian opciones de configuracion: checkboxes, sliders, dropdowns..."; Anchor: (Height: 18, Bottom: 4); }
+                Label { Style: LabelStyle(FontSize: 13, TextColor: #94a3b8); Text: "Cada panel es un Group independiente que se muestra u oculta."; Anchor: (Height: 18); }
+            }
+
+            // Panel 3 - Creditos (oculto)
+            Group #TabPanel3 {
+                Anchor: (Height: 140);
+                Background: #0b1524;
+                Padding: (Full: 16);
+                LayoutMode: Top;
+                Visible: false;
+                Label { Style: LabelStyle(FontSize: 16, TextColor: #a78bfa, RenderBold: true); Text: "Creditos"; Anchor: (Height: 22, Bottom: 8); }
+                Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "ScarForges UI Gallery - Hecho como tutorial de Custom UI."; Anchor: (Height: 18, Bottom: 4); }
+                Label { Style: LabelStyle(FontSize: 13, TextColor: #94a3b8); Text: "Patron de tabs manual: Button + Visible. Usado por mods reales."; Anchor: (Height: 18); }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 6: SCROLL QUE FUNCIONA
+        // ═══════════════════════════════════════
+        // (Renumerada de sección 5 a 6 para dejar hueco a Controles Avanzados)
+        // ¡LA CLAVE DEL SCROLL!
+        // Para que el scroll funcione necesitas TRES cosas:
+        // 1. El contenedor debe tener ALTURA FIJA (no FlexWeight)
+        // 2. LayoutMode: TopScrolling (activa el scroll)
+        // 3. El contenido de dentro debe ser MÁS ALTO que el contenedor
+
+        Group #SeccionScroll {
+            Anchor: (Height: 310, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Scroll (Lista con Desplazamiento)"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Un contenedor scrollable con mas contenido del que cabe. Desplaza para ver todo!"; Anchor: (Height: 18, Bottom: 12); }
+
+            // ── CONTENEDOR SCROLLABLE ──
+            // Height: 180 = altura fija del contenedor
+            // TopScrolling = activa scroll vertical
+            // Los 10 elementos de 30px = 300px total > 180px = scroll!
+            Group #ListaScroll {
+                Anchor: (Height: 180);
+                Background: #0b1524;
+                LayoutMode: TopScrolling;
+                ScrollbarStyle: $C.@DefaultScrollbarStyle;
+                Padding: (Full: 8);
+
+                // Cada fila de la lista: un Group con fondo + Label
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 1 - Hola mundo!"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 2 - Ejemplo de scroll"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 3 - Esto se puede desplazar!"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 4 - LayoutMode: TopScrolling"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 5 - ScrollbarStyle necesario"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 6 - Altura fija del padre!"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 7 - Mas alto que el contenedor"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 8 - Y sale la barra de scroll!"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30, Bottom: 4); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 9 - Funciona correctamente"; Anchor: (Height: 26); } }
+                Group { Anchor: (Height: 30); Background: #1e3a5f; Padding: (Left: 12); LayoutMode: Left;
+                    Label { Style: LabelStyle(FontSize: 13, TextColor: #e2e8f0); Text: "Elemento 10 - Fin de la lista!"; Anchor: (Height: 26); } }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // SECCIÓN 7: TEXTURAS Y DECORACIONES
+        // ═══════════════════════════════════════
+        // Texturas, backgrounds e iconos: todas las formas de mostrar
+        // recursos visuales en Custom UI.
+
+        Group #SeccionDecos {
+            Anchor: (Height: 880, Bottom: 20);
+            Background: @FondoTarjeta;
+            Padding: (Full: 20);
+            LayoutMode: Top;
+
+            Label { Style: @EstiloTitulo; Text: "Texturas y Decoraciones"; Anchor: (Height: 28, Bottom: 4); }
+            Label { Style: @EstiloDescripcion; Text: "Background acepta: color hex, color con alpha, o TexturePath a un PNG. ItemIcon muestra items por ID."; Anchor: (Height: 18, Bottom: 14); }
+
+            // ═══════════════════════════════════════
+            // PARTE 1: Estilos de Common.ui ($C.@Container)
+            // ═══════════════════════════════════════
+            // Forma RECOMENDADA: usar los containers del juego como estilo.
+            // $C.@Container y $C.@DecoratedContainer incluyen las texturas
+            // de fondo automaticamente sin copiar ningun PNG.
+
+            Label { Style: @EstiloSubtitulo; Text: "Metodo 1: Estilos $C.@Container (recomendado):"; Anchor: (Height: 20, Bottom: 6); }
+            Label { Style: @EstiloDescripcion; Text: "Usan texturas del juego automaticamente. No copias nada."; Anchor: (Height: 16, Bottom: 8); }
+
+            Group {
+                Anchor: (Height: 110, Bottom: 12);
+                LayoutMode: Left;
+
+                // Container simple
+                $C.@Container #DemoContainer {
+                    Anchor: (Width: 290, Right: 12);
+                    #Title {
+                        $C.@Title { @Text = "Container Simple"; }
+                    }
+                    #Content {
+                        Padding: (Full: 8);
+                        Label { Style: LabelStyle(FontSize: 11, TextColor: #94a3b8); Text: "$C.@Container: header + fondo"; Anchor: (Height: 14); }
+                    }
+                }
+
+                // Container decorado
+                $C.@DecoratedContainer #DemoDecoratedContainer {
+                    FlexWeight: 1;
+                    #Title {
+                        $C.@Title { @Text = "Container Decorado"; }
+                    }
+                    #Content {
+                        Padding: (Full: 8);
+                        Label { Style: LabelStyle(FontSize: 11, TextColor: #94a3b8); Text: "$C.@DecoratedContainer: con decoraciones extra"; Anchor: (Height: 14); }
+                    }
+                }
+            }
+
+            // ═══════════════════════════════════════
+            // PARTE 2: TexturePath directo a texturas del juego
+            // ═══════════════════════════════════════
+            // Ruta desde Pages/: "../Common/NombreTextura.png" (sin @2x, el engine lo resuelve)
+            // NO necesitas copiar el PNG — referencia directa al juego base.
+
+            Label { Style: @EstiloSubtitulo; Text: "Metodo 2: TexturePath directo (sin copiar PNG):"; Anchor: (Height: 20, Bottom: 6); }
+            Label { Style: @EstiloDescripcion; Text: "Ruta: ../Common/Nombre.png (sin @2x). Referencia directa a texturas base."; Anchor: (Height: 16, Bottom: 8); }
+
+            Group {
+                Anchor: (Height: 80, Bottom: 12);
+                LayoutMode: Left;
+                Group { Anchor: (Width: 130, Right: 8); LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Common/ContainerPatch.png", Border: 23); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "ContainerPatch"; Anchor: (Height: 14); } }
+                Group { Anchor: (Width: 130, Right: 8); LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Common/ContainerHeader.png", HorizontalBorder: 50, VerticalBorder: 0); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "ContainerHeader"; Anchor: (Height: 14); } }
+                Group { Anchor: (Width: 130, Right: 8); LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 20); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "PanelPatch"; Anchor: (Height: 14); } }
+                Group { Anchor: (Width: 130, Right: 8); LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Common/OptionBackgroundPatch.png", Border: 20); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "OptionBgPatch"; Anchor: (Height: 14); } }
+                Group { FlexWeight: 1; LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Common/TooltipDefaultBackground.png", Border: 20); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "TooltipBg"; Anchor: (Height: 14); } }
+            }
+
+            // ═══════════════════════════════════════
+            // PARTE 3: Texturas custom empaquetadas en el mod
+            // ═══════════════════════════════════════
+            // Tus propias texturas PNG van dentro del mod.
+            // Ruta relativa al .ui: ../Icons/MiTextura.png
+
+            Label { Style: @EstiloSubtitulo; Text: "Metodo 3: PNG custom empaquetados en tu mod:"; Anchor: (Height: 20, Bottom: 6); }
+            Label { Style: @EstiloDescripcion; Text: "Tus texturas propias van en tu mod. Ruta relativa: ../Icons/Nombre.png"; Anchor: (Height: 16, Bottom: 8); }
+
+            Group {
+                Anchor: (Height: 80, Bottom: 12);
+                LayoutMode: Left;
+                Group { Anchor: (Width: 130, Right: 8); LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Icons/WardrobeLogo.png"); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Logo"; Anchor: (Height: 14); } }
+                Group { Anchor: (Width: 130, Right: 8); LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Icons/WardrobeModalBg.png"); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "ModalBg"; Anchor: (Height: 14); } }
+                Group { Anchor: (Width: 130, Right: 8); LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Icons/WardrobeModalDeco.png"); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "ModalDeco"; Anchor: (Height: 14); } }
+                Group { FlexWeight: 1; LayoutMode: Top;
+                    Group { Anchor: (Height: 58); Background: (TexturePath: "../Icons/WardrobeBanner.png"); }
+                    Label { Style: LabelStyle(FontSize: 9, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Banner"; Anchor: (Height: 14); } }
+            }
+
+            // ═══════════════════════════════════════
+            // PARTE 4: ItemIcon — iconos de items por ID
+            // ═══════════════════════════════════════
+            // Elemento nativo del engine que renderiza el icono de un item
+            // con solo poner su ItemId desde Java. NO necesitas ningun PNG.
+            // El servidor hace: cmd.set("#MiIcon.ItemId", "Weapon_Sword_Iron");
+
+            Label { Style: @EstiloSubtitulo; Text: "ItemIcon: iconos de items por ID (sin PNG):"; Anchor: (Height: 20, Bottom: 6); }
+            Label { Style: @EstiloDescripcion; Text: "El servidor pone el ItemId y el engine renderiza el icono automaticamente."; Anchor: (Height: 16, Bottom: 8); }
+
+            // ── Fila: Items via ItemIcon (sin PNG, set desde Java) ──
+            Group {
+                Anchor: (Height: 74, Bottom: 6);
+                LayoutMode: Left;
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    ItemIcon #ItemIconSword { Anchor: (Height: 52, Width: 52); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Sword"; Anchor: (Height: 12); } }
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    ItemIcon #ItemIconAxe { Anchor: (Height: 52, Width: 52); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Axe"; Anchor: (Height: 12); } }
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    ItemIcon #ItemIconBow { Anchor: (Height: 52, Width: 52); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Bow"; Anchor: (Height: 12); } }
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    ItemIcon #ItemIconArmor { Anchor: (Height: 52, Width: 52); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Armor"; Anchor: (Height: 12); } }
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    ItemIcon #ItemIconBread { Anchor: (Height: 52, Width: 52); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Bread"; Anchor: (Height: 12); } }
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    ItemIcon #ItemIconPotion { Anchor: (Height: 52, Width: 52); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Potion"; Anchor: (Height: 12); } }
+                Group { FlexWeight: 1; Anchor: (Height: 74); LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 10, TextColor: #22d3ee); Text: "ItemIcon + .ItemId"; Anchor: (Height: 14); } }
+            }
+
+            // ── Fila: Items con PNG empaquetado (alternativa) ──
+            Label { Style: LabelStyle(FontSize: 10, TextColor: #64748b); Text: "Alternativa: TexturePath con PNG copiado del juego:"; Anchor: (Height: 14, Bottom: 6); }
+            Group {
+                Anchor: (Height: 74);
+                LayoutMode: Left;
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    Group { Anchor: (Height: 52); Background: (TexturePath: "../Icons/Weapon_Sword_Adamantite.png"); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Sword PNG"; Anchor: (Height: 12); } }
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    Group { Anchor: (Height: 52); Background: (TexturePath: "../Icons/Food_Bread.png"); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Bread PNG"; Anchor: (Height: 12); } }
+                Group { Anchor: (Width: 74, Right: 6); Background: #1e293b; LayoutMode: Top; Padding: (Full: 4);
+                    Group { Anchor: (Height: 52); Background: (TexturePath: "../Icons/Ore_Adamantite.png"); }
+                    Label { Style: LabelStyle(FontSize: 8, TextColor: #94a3b8, HorizontalAlignment: Center); Text: "Ore PNG"; Anchor: (Height: 12); } }
+                Group { FlexWeight: 1; Anchor: (Height: 74); LayoutMode: CenterMiddle;
+                    Label { Style: LabelStyle(FontSize: 10, TextColor: #a78bfa); Text: "TexturePath + PNG"; Anchor: (Height: 14); } }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // PIE DE PÁGINA
+        // ═══════════════════════════════════════
+        Group {
+            Anchor: (Height: 60);
+            LayoutMode: CenterMiddle;
+            Label {
+                Style: LabelStyle(FontSize: 12, TextColor: #64748b, HorizontalAlignment: Center);
+                Text: "ScarForges UI Gallery v3.0.0 - ESC para cerrar - /uipopup para popup - /uihud para HUD";
+                Anchor: (Height: 16);
+            }
+        }
+    }
+}
